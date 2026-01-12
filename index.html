@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>VIP Dashboard Sistem Deployment APK</title>
+<!-- Google Fonts & Chart.js -->
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+/* Reset & Basic */
+body {
+    margin: 0;
+    font-family: 'Montserrat', sans-serif;
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    color: #fff;
+}
+a {
+    text-decoration: none;
+    color: inherit;
+}
+h2 {
+    font-size: 24px;
+    margin-bottom: 20px;
+    color: #ffd700;
+    letter-spacing: 1px;
+}
+.header {
+    background: rgba(0,0,0,0.4);
+    padding: 20px;
+    text-align: center;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+.navbar {
+    display: flex;
+    overflow-x: auto;
+    background: rgba(0,0,0,0.2);
+    padding: 10px 0;
+    backdrop-filter: blur(10px);
+}
+.navbar button {
+    background: transparent;
+    border: none;
+    color: #fff;
+    padding: 12px 25px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    margin: 0 8px;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+.navbar button:hover, .active-nav {
+    background-color: #00b4d8;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    transform: scale(1.05);
+}
+
+/* Layout */
+.container {
+    display: flex;
+    height: calc(100vh - 70px);
+}
+.sidebar {
+    width: 260px;
+    background: rgba(0,0,0,0.4);
+    padding-top: 20px;
+    overflow-y: auto;
+    box-shadow: 2px 0 15px rgba(0,0,0,0.3);
+    backdrop-filter: blur(8px);
+}
+.sidebar ul {
+    list-style: none;
+    padding: 0;
+}
+.sidebar li {
+    padding: 15px 25px;
+    cursor: pointer;
+    color: #fff;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+.sidebar li:hover, .sidebar li.active {
+    background-color: #00b4d8;
+}
+.main {
+    flex: 1;
+    padding: 25px;
+    overflow-y: auto;
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(10px);
+    border-radius: 12px;
+    margin-left: 15px;
+    margin-right: 15px;
+}
+@media(max-width: 768px){
+    .container {
+        flex-direction: column;
+    }
+    .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    }
+    .main {
+        margin-left: 0;
+        margin-top: 15px;
+    }
+}
+
+/* Cards & Tables */
+.card {
+    background: linear-gradient(135deg, #232526, #1c1c1c);
+    padding: 20px;
+    margin-bottom: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    transition: all 0.3s ease;
+}
+.card:hover {
+    transform: translateY(-3px);
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+table th, table td {
+    padding: 14px;
+    border: 1px solid #444;
+}
+table th {
+    background-color: rgba(255, 215, 0, 0.2);
+    color: #ffd700;
+    font-weight: 600;
+}
+table tbody tr:nth-child(even) {
+    background-color: rgba(255,255,255,0.05);
+}
+
+/* Buttons & Notifications */
+button {
+    cursor: pointer;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 20px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+}
+.btn-primary {
+    background-color: #00b4d8;
+    color: #fff;
+}
+.btn-success {
+    background-color: #28a745;
+    color: #fff;
+}
+.btn-danger {
+    background-color: #dc3545;
+    color: #fff;
+}
+
+#notificationContainer {
+    position: fixed; top: 20px; right: 20px; z-index: 9999;
+}
+.notification {
+    background-color: #ffd700;
+    color: #000;
+    padding: 15px 20px;
+    margin-top: 10px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+    opacity: 0;
+    transition: opacity 0.5s, transform 0.3s;
+    max-width: 400px;
+}
+.notification.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+</style>
+</head>
+<body>
+
+<div class="header">🌟 VIP SYSTEM Deployment APK 🌟</div>
+
+<div class="navbar">
+    <button class="active-nav" onclick="showMain('dashboard')">Dashboard</button>
+    <button onclick="showMain('monitoring')">Monitoring</button>
+    <button onclick="showMain('manajemen')">Manajemen</button>
+    <button onclick="showMain('perusahaan')">Perusahaan</button>
+    <button onclick="showMain('pengujian')">Pengujian</button>
+    <button onclick="showMain('notifikasi')">Notifikasi & Log</button>
+    <button onclick="showMain('grafik')">Grafik</button>
+</div>
+
+<div class="container">
+    <div class="sidebar" id="sidebar"></div>
+    <div class="main" id="mainContent"></div>
+</div>
+
+<!-- Tempat Notifikasi -->
+<div id="notificationContainer"></div>
+<!-- Tempat Error Report -->
+<div id="errorReport"></div>
+
+<script>
+const mainContent = document.getElementById('mainContent');
+const sidebar = document.getElementById('sidebar');
+
+function showMain(page) {
+    // Reset semua aktif
+    document.querySelectorAll('.navbar button').forEach(btn => btn.classList.remove('active-nav'));
+    event.target.classList.add('active-nav');
+
+    switch(page) {
+        case 'dashboard': renderDashboard(); break;
+        case 'monitoring': renderMonitoring(); break;
+        case 'manajemen': renderManajemen(); break;
+        case 'perusahaan': renderPerusahaan(); break;
+        case 'pengujian': renderPengujian(); break;
+        case 'notifikasi': renderNotifikasi(); break;
+        case 'grafik': renderGrafik(); break;
+        default: mainContent.innerHTML = '<h2>Halaman tidak ditemukan</h2>'; break;
+    }
+}
+
+// ================== Dashboard ==================
+function renderDashboard() {
+    sidebar.innerHTML = `
+        <ul>
+            <li class="active" onclick="loadDashboard()">Dashboard Utama</li>
+            <li onclick="loadStatusDeployment()">Monitoring Deployment</li>
+            <li onclick="loadRiwayat()">Riwayat Deployment</li>
+            <li onclick="loadVersi()">Versi & Rollback</li>
+        </ul>
+    `;
+    mainContent.innerHTML = `
+        <h2>🌟 Selamat Datang di Dashboard VIP 🌟</h2>
+        <div class="card">
+            <h3>Status Sistem</h3>
+            <p>Sistem berjalan optimal dan aman. Tidak ada error kritis.</p>
+        </div>
+        <div class="card">
+            <h3>Aktivitas Terbaru</h3>
+            <ul>
+                <li>Deployment APK versi 1.0.4 sukses - 30 menit lalu</li>
+                <li>Crash error berhasil diatasi - 1 jam lalu</li>
+            </ul>
+        </div>
+    `;
+}
+
+function loadDashboard() {
+    renderDashboard();
+}
+
+// ================== Monitoring ==================
+function loadStatusDeployment() {
+    mainContent.innerHTML = `
+        <h2>Monitoring Deployment</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Build</th>
+                    <th>Status</th>
+                    <th>Target</th>
+                    <th>Waktu</th>
+                    <th>Hasil</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>1.0.4</td><td>Sukses</td><td>Perusahaan A</td><td>2024-04-25 14:00</td><td style="color:green;">Berhasil</td></tr>
+                <tr><td>1.0.4</td><td>Gagal</td><td>Perusahaan B</td><td>2024-04-25 15:00</td><td style="color:red;">Gagal</td></tr>
+            </tbody>
+        </table>
+    `;
+}
+
+function loadRiwayat() {
+    mainContent.innerHTML = `
+        <h2>Riwayat Deployment</h2>
+        <table>
+            <thead>
+                <tr><th>Build</th><th>Perusahaan</th><th>Tanggal</th><th>Status</th><th>Keterangan</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>1.0.2</td><td>Perusahaan A</td><td>2024-04-24</td><td>Sukses</td><td>-</td></tr>
+                <tr><td>1.0.3</td><td>Perusahaan B</td><td>2024-04-25</td><td>Gagal</td><td>Error jaringan</td></tr>
+            </tbody>
+        </table>
+    `;
+}
+
+function loadVersi() {
+    mainContent.innerHTML = `
+        <h2>Versi & Rollback</h2>
+        <div class="card">
+            <h3>Versi Saat Ini</h3>
+            <p>Versi 1.0.4 - Dirilis 2024-04-25</p>
+        </div>
+        <div class="card">
+            <h3>Rollback</h3>
+            <button class="btn-danger" onclick="rollback('1.0.3')">Rollback ke 1.0.3</button>
+            <button class="btn-danger" onclick="rollback('1.0.2')">Rollback ke 1.0.2</button>
+        </div>
+    `;
+}
+function rollback(version) {
+    showNotification(`Berhasil rollback ke versi ${version}`);
+}
+
+// ================== Monitoring ==================
+function renderMonitoring() {
+    sidebar.innerHTML = `
+        <ul>
+            <li class="active" onclick="loadErrorCrash()">Error & Crash Reports</li>
+            <li onclick="loadLogAktivitas()">Log Aktivitas</li>
+            <li onclick="loadNotifikasiOtomatis()">Notifikasi Otomatis</li>
+        </ul>
+    `;
+    mainContent.innerHTML = `
+        <h2>Monitoring Sistem</h2>
+        <div class="card">
+            <h3>Error & Crash Report</h3>
+            <ul>
+                <li>Error: NullPointerException - Perusahaan A - 10 menit lalu</li>
+                <li>Crash: App crash on login - Perusahaan B - 20 menit lalu</li>
+            </ul>
+        </div>
+    `;
+}
+function loadErrorCrash() {
+    mainContent.innerHTML = `
+        <h2>Error & Crash Reports</h2>
+        <ul>
+            <li>Error: NullPointerException - Perusahaan A - 10 menit lalu</li>
+            <li>Crash: App crash on login - Perusahaan B - 20 menit lalu</li>
+        </ul>
+    `;
+}
+function loadLogAktivitas() {
+    mainContent.innerHTML = `
+        <h2>Log Aktivitas Sistem</h2>
+        <ul>
+            <li>2024-04-25 14:00: Deployment APK versi 1.0.3 ke Perusahaan A</li>
+            <li>2024-04-25 15:30: Deployment gagal ke Perusahaan B</li>
+            <li>2024-04-25 16:00: Sistem backup otomatis</li>
+        </ul>
+    `;
+}
+function loadNotifikasiOtomatis() {
+    mainContent.innerHTML = `
+        <h2>Notifikasi Otomatis</h2>
+        <p>Update otomatis terkirim ke semua pengguna dan perusahaan terkait.</p>
+    `;
+}
+
+// ================== Pengelolaan Perusahaan ==================
+let daftarPerusahaan = [
+    { id: 1, nama: 'Perusahaan A', alamat: 'Jakarta', akses: 'Admin, User' },
+    { id: 2, nama: 'Perusahaan B', alamat: 'Bandung', akses: 'Admin' }
+];
+
+function loadPerusahaan() {
+    mainContent.innerHTML = `
+        <h2>Pengelolaan Perusahaan</h2>
+        <button class="btn-success" onclick="addCompany()">Tambah Perusahaan</button>
+        <table>
+            <thead>
+                <tr><th>Nama</th><th>Alamat</th><th>Akses</th><th>Aksi</th></tr>
+            </thead>
+            <tbody id="companyTableBody"></tbody>
+        </table>
+    `;
+    populateCompanyTable();
+}
+
+function populateCompanyTable() {
+    const tbody = document.getElementById('companyTableBody');
+    tbody.innerHTML = '';
+    daftarPerusahaan.forEach(p => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td>${p.nama}</td>
+            <td>${p.alamat}</td>
+            <td>${p.akses}</td>
+            <td>
+                <button class="btn-primary" onclick="editCompany(${p.id})">Edit</button>
+                <button class="btn-danger" onclick="deleteCompany(${p.id})">Hapus</button>
+            </td>
+        `;
+        tbody.appendChild(row);
+    });
+}
+
+function addCompany() {
+    const nama = prompt("Nama Perusahaan:");
+    if(nama) {
+        const alamat = prompt("Alamat:");
+        const akses = prompt("Hak Akses (misal: Admin, User):");
+        const id = Date.now();
+        daftarPerusahaan.push({id, nama, alamat, akses});
+        populateCompanyTable();
+        showNotification("Perusahaan berhasil ditambah");
+    }
+}
+function editCompany(id) {
+    const p = daftarPerusahaan.find(p => p.id===id);
+    if(p){
+        const nama = prompt("Edit Nama", p.nama);
+        const alamat = prompt("Edit Alamat", p.alamat);
+        const akses = prompt("Edit Hak Akses", p.akses);
+        if(nama && alamat && akses){
+            p.nama = nama;
+            p.alamat = alamat;
+            p.akses = akses;
+            populateCompanyTable();
+            showNotification("Perusahaan berhasil diedit");
+        }
+    }
+}
+function deleteCompany(id) {
+    if(confirm("Hapus perusahaan ini?")) {
+        daftarPerusahaan = daftarPerusahaan.filter(p => p.id!==id);
+        populateCompanyTable();
+        showNotification("Perusahaan dihapus");
+    }
+}
+
+// ================== Pengujian & Validasi ==================
+function renderPengujian() {
+    sidebar.innerHTML = `
+        <ul>
+            <li class="active" onclick="loadPengujianBuild()">Pengujian Build</li>
+            <li onclick="loadFeedback()">Feedback</li>
+        </ul>
+    `;
+    mainContent.innerHTML = `
+        <h2>Pengujian & Validasi</h2>
+        <div class="card">
+            <h3>Upload Build</h3>
+            <input type="file" accept=".apk" id="buildFileInput" style="display:none;" onchange="previewBuild()" />
+            <button class="btn-primary" onclick="triggerBuildFile()">Pilih Build</button>
+            <div id="buildPreview" style="margin-top:10px;">Belum ada file terpilih.</div>
+            <button class="btn-success" style="margin-top:10px;" onclick="uploadBuild()">Upload Build</button>
+        </div>
+    `;
+}
+let buildFileData = null;
+function triggerBuildFile() {
+    document.getElementById('buildFileInput').click();
+}
+function previewBuild() {
+    const fileInput = document.getElementById('buildFileInput');
+    const file = fileInput.files[0];
+    if (file) {
+        buildFileData = file;
+        showNotification(`Build "${file.name}" dipilih.`);
+        document.getElementById('buildPreview').innerHTML = `<p>Build: ${file.name} (${(file.size/1024).toFixed(2)} KB)</p>`;
+    }
+}
+function uploadBuild() {
+    if (!buildFileData) {
+        showError('Silakan pilih file build terlebih dahulu.');
+        return;
+    }
+    showNotification(`Build "${buildFileData.name}" berhasil diupload dan diuji.`);
+    buildFileData = null;
+    document.getElementById('buildFileInput').value = '';
+    document.getElementById('buildPreview').innerHTML = 'Belum ada file terpilih.';
+}
+function loadFeedback() {
+    mainContent.innerHTML = `
+        <h2>Feedback dari Perusahaan</h2>
+        <textarea style="width:100%; height:100px;" placeholder="Input feedback..."></textarea>
+        <button class="btn-success" style="margin-top:10px;" onclick="sendFeedback()">Kirim Feedback</button>
+    `;
+}
+function sendFeedback() {
+    showNotification("Feedback terkirim");
+}
+
+// ================== Notifikasi & Grafik ==================
+function renderNotifikasi() {
+    sidebar.innerHTML = `
+        <ul>
+            <li class="active" onclick="loadNotifikasiPerusahaan()">Notifikasi ke Perusahaan</li>
+            <li onclick="loadLogAktivitas()">Log Aktivitas</li>
+            <li onclick="loadErrorCrash()">Error & Crash Reports</li>
+        </ul>
+    `;
+    mainContent.innerHTML = `
+        <h2>Notifikasi & Log Sistem</h2>
+        <div class="card">
+            <h3>Pengiriman Otomatis</h3>
+            <p>Semua perusahaan menerima update otomatis.</p>
+        </div>
+    `;
+}
+
+// ================== Grafik ==================
+function renderGrafik() {
+    mainContent.innerHTML = `
+        <h2>Grafik Sistem</h2>
+        <canvas id="systemChart" width="600" height="400"></canvas>
+    `;
+    const ctx = document.getElementById('systemChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'pie',
+        data: {
+            labels: ['Deployment Sukses', 'Deployment Gagal', 'Error Sistem'],
+            datasets: [{
+                data: [4, 1, 2],
+                backgroundColor: ['#2ecc71', '#e74c3c', '#f39c12']
+            }]
+        }
+    });
+}
+
+// ================== Utility ==================
+function showNotification(msg, type='success') {
+    const container = document.getElementById('notificationContainer');
+    const notif = document.createElement('div');
+    notif.className = 'notification';
+    notif.innerText = msg;
+    container.appendChild(notif);
+    setTimeout(()=> {
+        notif.classList.add('show');
+    }, 100);
+    setTimeout(()=> {
+        notif.classList.remove('show');
+        setTimeout(()=> {
+            if (notif.parentNode) notif.parentNode.removeChild(notif);
+        }, 300);
+    }, 3000);
+}
+
+function showError(msg) {
+    const errorDiv = document.getElementById('errorReport');
+    errorDiv.innerHTML = `
+        <strong style="color:red;">Error:</strong> ${msg}
+        <div style="margin-top:10px; text-align:right;">
+            <button onclick="closeError()" style="background:none; border:none; color:#fff; font-weight:bold; cursor:pointer;">Tutup</button>
+        </div>
+    `;
+    errorDiv.style.display = 'block';
+}
+function closeError() {
+    document.getElementById('errorReport').style.display = 'none';
+}
+
+// ================== Initialize ==================
+showMain('dashboard');
+</script>
+
+</body>
+</html>
